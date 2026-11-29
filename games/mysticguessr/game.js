@@ -23,6 +23,7 @@ const zoomInButton = document.getElementById("zoomInButton");
 const zoomOutButton = document.getElementById("zoomOutButton");
 const fullscreenButton = document.getElementById("fullscreenButton");
 const seasonGrid = document.getElementById("seasonGrid");
+const floorGrid = document.getElementById("floorGrid"); // новый блок
 
 if (!mapCanvas || !mapWidget || !seasonGrid) {
     throw new Error("MysticGuessr: не найдены необходимые элементы HTML.");
@@ -33,139 +34,183 @@ if (!ctx) throw new Error("MysticGuessr: нет Canvas-контекста кар
 
 // ==========================================
 // ★★★ КОНФИГ СЕЗОНОВ ★★★
+// worldSizeX, worldSizeZ — размеры карты по X и Z (могут отличаться)
+// hasFloors — есть ли этажи (если true, у каждой локации должен быть floor)
+// floors — массив этажей с их картами (если hasFloors = true)
 // ==========================================
 const SEASON_DATA = {
     1: {
         title: "MysticRealities",
         preview: "../../assets/seasons/1_1.png",
+        worldSizeX: 258,
+        worldSizeZ: 218,
+        hasFloors: false,
         map: "../../assets/maps/season1/map.png",
-        worldSize: 2208,
         offsetX: 0,
         offsetZ: 0,
         available: false,
         locations: [
-            { name: "Season 1 — Cap 15", folder: "season1/cap15", x: -609, z: -511 }
+            { name: "Season 1 — Cap 1", folder: "season1/cap1", x:  -28, z: 5 },
+            { name: "Season 1 — Cap 2", folder: "season1/cap2", x:  -51, z: -16 },
+            { name: "Season 1 — Cap 3", folder: "season1/cap3", x: -11, z: 0 },
+            { name: "Season 1 — Cap 4", folder: "season1/cap4", x:  -7, z: -57 },
+            { name: "Season 1 — Cap 5", folder: "season1/cap5", x: 45, z: 15 },
         ]
     },
     2: {
         title: "MysticRealities 2",
         preview: "../../assets/seasons/2_1.png",
-        map: "../../assets/maps/season1/map.png",
-        worldSize: 2208,
+        worldSizeX: 2208,
+        worldSizeZ: 2208,
+        hasFloors: false,
+        map: "../../assets/maps/season2/map.png",
         offsetX: 0,
         offsetZ: 0,
         available: true,
         locations: [
-            { name: "Season 1 — Cap 1",  folder: "season1/cap1",  x: -232, z: 684 },
-            { name: "Season 1 — Cap 2",  folder: "season1/cap2",  x: -421, z: 226 },
-            { name: "Season 1 — Cap 3",  folder: "season1/cap3",  x: 0,    z: 127 },
-            { name: "Season 1 — Cap 4",  folder: "season1/cap4",  x: 295,  z: -458 },
-            { name: "Season 1 — Cap 5",  folder: "season1/cap5",  x: -522, z: -313 },
-            { name: "Season 1 — Cap 6",  folder: "season1/cap6",  x: -295, z: -632 },
-            { name: "Season 1 — Cap 7",  folder: "season1/cap7",  x: -507, z: -776 },
-            { name: "Season 1 — Cap 8",  folder: "season1/cap8",  x: -139, z: -39 },
-            { name: "Season 1 — Cap 9",  folder: "season1/cap9",  x: -90,  z: 379 },
-            { name: "Season 1 — Cap 10", folder: "season1/cap10", x: -866, z: 559 },
-            { name: "Season 1 — Cap 11", folder: "season1/cap11", x: -292, z: 144 },
-            { name: "Season 1 — Cap 12", folder: "season1/cap12", x: -353, z: 29 },
-            { name: "Season 1 — Cap 13", folder: "season1/cap13", x: 812,  z: 630 },
-            { name: "Season 1 — Cap 14", folder: "season1/cap14", x: 957,  z: 659 },
-            { name: "Season 1 — Cap 15", folder: "season1/cap15", x: -609, z: -511 }
+            { name: "Season 2 — Cap 1",  folder: "season2/cap1",  x: -232, z: 684, floor: 1 },
+            { name: "Season 2 — Cap 2",  folder: "season2/cap2",  x: -421, z: 226, floor: 1 },
+            { name: "Season 2 — Cap 3",  folder: "season2/cap3",  x: 0,    z: 127, floor: 1 },
+            { name: "Season 2 — Cap 4",  folder: "season2/cap4",  x: 295,  z: -458, floor: 1 },
+            { name: "Season 2 — Cap 5",  folder: "season2/cap5",  x: -522, z: -313, floor: 1 },
+            { name: "Season 2 — Cap 6",  folder: "season2/cap6",  x: -295, z: -632, floor: 1 },
+            { name: "Season 2 — Cap 7",  folder: "season2/cap7",  x: -507, z: -776, floor: 1 },
+            { name: "Season 2 — Cap 8",  folder: "season2/cap8",  x: -139, z: -39, floor: 1 },
+            { name: "Season 2 — Cap 9",  folder: "season2/cap9",  x: -90,  z: 379, floor: 1 },
+            { name: "Season 2 — Cap 10", folder: "season2/cap10", x: -866, z: 559, floor: 1 },
+            { name: "Season 2 — Cap 11", folder: "season2/cap11", x: -292, z: 144, floor: 1 },
+            { name: "Season 2 — Cap 12", folder: "season2/cap12", x: -353, z: 29, floor: 1 },
+            { name: "Season 2 — Cap 13", folder: "season2/cap13", x: 812,  z: 630, floor: 1 },
+            { name: "Season 2 — Cap 14", folder: "season2/cap14", x: 957,  z: 659, floor: 1 },
+            { name: "Season 2 — Cap 15", folder: "season2/cap15", x: -609, z: -511, floor: 1 }
         ]
     },
     3: {
         title: "MysticRealities 3",
         preview: "../../assets/seasons/3_1.png",
-        map: "../../assets/maps/season2/map.png",
-        worldSize: 6032,
-        offsetX: 8, 
+        worldSizeX: 6032,
+        worldSizeZ: 6032,
+        hasFloors: false,
+        map: "../../assets/maps/season3/map.png",
+        offsetX: 8,
         offsetZ: 8,
         available: true,
         locations: [
-            { name: "Season 2 — Cap 1",  folder: "season2/cap1",  x: -741, z: -2991 },
-            { name: "Season 2 — Cap 2",  folder: "season2/cap2",  x: -1063, z: -2705 },
-            { name: "Season 2 — Cap 3",  folder: "season2/cap3",  x: 88, z: -1030 },
-            { name: "Season 2 — Cap 4",  folder: "season2/cap4",  x: 195, z: -458 },
-            { name: "Season 2 — Cap 5",  folder: "season2/cap5",  x: 262, z: -444 },
-            { name: "Season 2 — Cap 6",  folder: "season2/cap6",  x: 1500, z: -582 },
-            { name: "Season 2 — Cap 7",  folder: "season2/cap7",  x: 2891, z: -1821 },
-            { name: "Season 2 — Cap 8",  folder: "season2/cap8",  x: 1795, z: 1342 },
-            { name: "Season 2 — Cap 9",  folder: "season2/cap9",  x: 1834, z: 1488 },
-            { name: "Season 2 — Cap 10", folder: "season2/cap10",  x: -517, z: 600 },
-            { name: "Season 2 — Cap 11", folder: "season2/cap11",  x: -416, z: 265 },
-            { name: "Season 2 — Cap 12", folder: "season2/cap12",  x: -234, z: 339 },
-            { name: "Season 2 — Cap 13", folder: "season2/cap13",  x: 1, z: -1776 },
-            { name: "Season 2 — Cap 14", folder: "season2/cap14",  x: -434, z: 912 },
-            { name: "Season 2 — Cap 15", folder: "season2/cap15",  x: 0, z: 3 },
-            { name: "Season 2 — Cap 16", folder: "season2/cap16",  x: -223, z: 112 },
-            { name: "Season 2 — Cap 17", folder: "season2/cap17",  x: -604, z: -27 },
-            { name: "Season 2 — Cap 18", folder: "season2/cap18",  x: -1167, z: -1770 },
-            { name: "Season 2 — Cap 19", folder: "season2/cap19",  x: 670, z: -164 },
-            { name: "Season 2 — Cap 20", folder: "season2/cap20",  x: 493, z: -279 }
+            { name: "Season 3 — Cap 1",  folder: "season3/cap1",  x: -741, z: -2991, floor: 1 },
+            { name: "Season 3 — Cap 2",  folder: "season3/cap2",  x: -1063, z: -2705, floor: 1 },
+            { name: "Season 3 — Cap 3",  folder: "season3/cap3",  x: 88, z: -1030, floor: 1 },
+            { name: "Season 3 — Cap 4",  folder: "season3/cap4",  x: 195, z: -458, floor: 1 },
+            { name: "Season 3 — Cap 5",  folder: "season3/cap5",  x: 262, z: -444, floor: 1 },
+            { name: "Season 3 — Cap 6",  folder: "season3/cap6",  x: 1500, z: -582, floor: 1 },
+            { name: "Season 3 — Cap 7",  folder: "season3/cap7",  x: 2891, z: -1821, floor: 1 },
+            { name: "Season 3 — Cap 8",  folder: "season3/cap8",  x: 1795, z: 1342, floor: 1 },
+            { name: "Season 3 — Cap 9",  folder: "season3/cap9",  x: 1834, z: 1488, floor: 1 },
+            { name: "Season 3 — Cap 10", folder: "season3/cap10", x: -517, z: 600, floor: 1 },
+            { name: "Season 3 — Cap 11", folder: "season3/cap11", x: -416, z: 265, floor: 1 },
+            { name: "Season 3 — Cap 12", folder: "season3/cap12", x: -234, z: 339, floor: 1 },
+            { name: "Season 3 — Cap 13", folder: "season3/cap13", x: 1, z: -1776, floor: 1 },
+            { name: "Season 3 — Cap 14", folder: "season3/cap14", x: -434, z: 912, floor: 1 },
+            { name: "Season 3 — Cap 15", folder: "season3/cap15", x: 0, z: 3, floor: 1 },
+            { name: "Season 3 — Cap 16", folder: "season3/cap16", x: -223, z: 112, floor: 1 },
+            { name: "Season 3 — Cap 17", folder: "season3/cap17", x: -604, z: -27, floor: 1 },
+            { name: "Season 3 — Cap 18", folder: "season3/cap18", x: -1167, z: -1770, floor: 1 },
+            { name: "Season 3 — Cap 19", folder: "season3/cap19", x: 670, z: -164, floor: 1 },
+            { name: "Season 3 — Cap 20", folder: "season3/cap20", x: 493, z: -279, floor: 1 }
         ]
     },
     4: {
         title: "MysticRealities 4",
         preview: "../../assets/seasons/4_1.png",
+        worldSizeX: 2208,
+        worldSizeZ: 2208,
+        hasFloors: false,
         map: "../../assets/maps/season1/map.png",
-        worldSize: 2208,
         offsetX: 0,
         offsetZ: 0,
         available: false,
         locations: [
-            { name: "Season 1 — Cap 15", folder: "season1/cap15", x: -609, z: -511 }
+            { name: "Season 1 — Cap 15", folder: "season1/cap15", x: -609, z: -511, floor: 1 }
         ]
     },
     5: {
         title: "MysticRealities все сезоны",
         preview: "../../assets/seasons/5_1.png",
+        worldSizeX: 2208,
+        worldSizeZ: 2208,
+        hasFloors: false,
         map: "../../assets/maps/season1/map.png",
-        worldSize: 2208,
         offsetX: 0,
         offsetZ: 0,
         available: false,
         locations: [
-            { name: "Season 1 — Cap 15", folder: "season1/cap15", x: -609, z: -511 }
+            { name: "Season 1 — Cap 15", folder: "season1/cap15", x: -609, z: -511, floor: 1 }
         ]
     },
     6: {
         title: "Nullcode",
         preview: "../../assets/seasons/6_1.png",
+        worldSizeX: 2208,
+        worldSizeZ: 2208,
+        hasFloors: false,
         map: "../../assets/maps/season1/map.png",
-        worldSize: 2208,
         offsetX: 0,
         offsetZ: 0,
         available: false,
         locations: [
-            { name: "Season 1 — Cap 15", folder: "season1/cap15", x: -609, z: -511 }
+            { name: "Season 1 — Cap 15", folder: "season1/cap15", x: -609, z: -511, floor: 1 }
         ]
     },
     7: {
         title: "MysticRealities rework AKT1",
         preview: "../../assets/seasons/7_1.png",
+        worldSizeX: 2208,
+        worldSizeZ: 2208,
+        hasFloors: false,
         map: "../../assets/maps/season1/map.png",
-        worldSize: 2208,
         offsetX: 0,
         offsetZ: 0,
         available: false,
         locations: [
-            { name: "Season 1 — Cap 15", folder: "season1/cap15", x: -609, z: -511 }
+            { name: "Season 1 — Cap 15", folder: "season1/cap15", x: -609, z: -511, floor: 1 }
         ]
-    }
+    },
+    // ★ ПРИМЕР СЕЗОНА С ЭТАЖАМИ ★
+    //8: {
+    //    title: "Сезон с этажами",
+    //    preview: "../../assets/seasons/8_1.png",
+    //    worldSizeX: 3008,
+    //    worldSizeZ: 3008,
+    //    hasFloors: true,
+    //    floors: [
+    //        { floor: 1, map: "../../assets/maps/season8/map_1.png" },
+    //        { floor: 2, map: "../../assets/maps/season8/map_2.png" },
+    //        { floor: 3, map: "../../assets/maps/season8/map_3.png" }
+    //    ],
+    //    offsetX: 0,
+    //    offsetZ: 0,
+    //    available: true,
+    //    locations: [
+    //        { name: "Season 8 — Cap 1", folder: "season8/cap1", x: 100, z: 150, floor: 1 },
+    //        { name: "Season 8 — Cap 2", folder: "season8/cap2", x: -200, z: 300, floor: 1 },
+    //        { name: "Season 8 — Cap 3", folder: "season8/cap3", x: 50, z: -100, floor: 2 },
+    //        { name: "Season 8 — Cap 4", folder: "season8/cap4", x: 400, z: 200, floor: 2 },
+    //        { name: "Season 8 — Cap 5", folder: "season8/cap5", x: 0, z: 0, floor: 3 }
+    //    ]
+    //}
 };
 
 // ---------- НАСТРОЙКИ ----------
-let WORLD_SIZE = 2208;
+let WORLD_SIZE_X = 2208;
+let WORLD_SIZE_Z = 2208;
 let MAX_ROUNDS = 15;
 let ROUND_TIME = 180;
 let ROUNDS = 0;
-let LOCATIONS = [];
+let LOCATIONS = [];           // все локации выбранного сезона
+let FILTERED_LOCATIONS = [];  // отфильтрованные по текущему этажу
 let selectedSeason = 1;
+let selectedFloor = null;     // текущий этаж (если есть)
 let textureCheckPassed = false;
 
-let MAP_SIZE = WORLD_SIZE;
-let MAX_DISTANCE = WORLD_SIZE * Math.SQRT2;
-const MAP_MAX_ZOOM = 100;
 let MAP_IMAGE_SRC = SEASON_DATA[1].map;
 
 // ---------- КАРТА ----------
@@ -221,6 +266,58 @@ function renderSeasonGrid() {
     });
 }
 
+// ==========================================
+// ГЕНЕРАЦИЯ КНОПОК ЭТАЖЕЙ
+// ==========================================
+function renderFloorGrid(floors, currentFloor) {
+    if (!floorGrid) return;
+    floorGrid.innerHTML = "";
+    floorGrid.style.display = floors && floors.length ? "flex" : "none";
+
+    (floors || []).forEach(f => {
+        const btn = document.createElement("button");
+        btn.className = "floor-btn" + (f.floor === currentFloor ? " active" : "");
+        btn.textContent = `Этаж ${f.floor}`;
+        btn.addEventListener("click", () => {
+            if (f.floor === selectedFloor) return;
+            selectedFloor = f.floor;
+            applyFloorFilter();
+            renderFloorGrid(floors, selectedFloor);
+        });
+        floorGrid.appendChild(btn);
+    });
+}
+
+function applyFloorFilter() {
+    const data = SEASON_DATA[selectedSeason];
+    if (data.hasFloors) {
+        FILTERED_LOCATIONS = LOCATIONS.filter(loc => loc.floor === selectedFloor);
+        // Обновляем карту этажа
+        const floorData = (data.floors || []).find(f => f.floor === selectedFloor);
+        if (floorData && floorData.map) {
+            MAP_IMAGE_SRC = floorData.map;
+            mapImage.src = MAP_IMAGE_SRC;
+        }
+    } else {
+        FILTERED_LOCATIONS = [...LOCATIONS];
+    }
+    locationPool = [];
+    poolReady = false;
+    MAX_ROUNDS = FILTERED_LOCATIONS.length;
+    updateRoundsDropdown(MAX_ROUNDS);
+    ROUNDS = Math.min(Number(roundsSelect?.value || MAX_ROUNDS), FILTERED_LOCATIONS.length);
+    roundsCountEl.textContent = ROUNDS;
+    textureCheckPassed = false;
+    startButton.disabled = true;
+    textureReport.textContent = "Запускаю автопроверку...";
+    textureReport.className = "texture-report";
+    menuHint.textContent = "Проверяю файлы...";
+    checkSeasonTextures();
+}
+
+// ==========================================
+// ВЫБОР СЕЗОНА
+// ==========================================
 function setSeason(seasonNumber) {
     const data = SEASON_DATA[seasonNumber];
     if (!data || !data.available || !data.locations.length) {
@@ -230,55 +327,45 @@ function setSeason(seasonNumber) {
 
     selectedSeason = seasonNumber;
     LOCATIONS = data.locations;
-    MAP_IMAGE_SRC = data.map;
-    
-    WORLD_SIZE = data.worldSize || 2208;
-    MAP_SIZE = WORLD_SIZE;
-    MAX_DISTANCE = WORLD_SIZE * Math.SQRT2;
-    MAX_ROUNDS = LOCATIONS.length;
-    
-    mapCanvas.width = MAP_SIZE;
-    mapCanvas.height = MAP_SIZE;
-    
-    updateRoundsDropdown(MAX_ROUNDS);
+    MAP_IMAGE_SRC = data.map || (data.floors?.[0]?.map);
 
-    ROUNDS = Math.min(Number(roundsSelect?.value || MAX_ROUNDS), LOCATIONS.length);
-    textureCheckPassed = false;
-    mapImage.src = MAP_IMAGE_SRC;
-    locationPool = [];
-    poolReady = false;
+    WORLD_SIZE_X = data.worldSizeX || 2208;
+    WORLD_SIZE_Z = data.worldSizeZ || 2208;
+
+    // Размер холста под пропорции карты
+    mapCanvas.width = WORLD_SIZE_X;
+    mapCanvas.height = WORLD_SIZE_Z;
+
+    // Этажи
+    selectedFloor = data.hasFloors ? (data.floors?.[0]?.floor ?? 1) : null;
 
     [...seasonGrid.children].forEach(btn => {
         btn.classList.toggle("selected", Number(btn.dataset.season) === seasonNumber);
     });
 
-    seasonStatus.textContent = `${data.title} выбран • ${LOCATIONS.length} локаций`;
-    textureReport.textContent = "Запускаю автопроверку...";
-    textureReport.className = "texture-report";
-    startButton.disabled = true;
-    menuHint.textContent = "Проверяю файлы...";
-    roundsCountEl.textContent = ROUNDS;
+    renderFloorGrid(data.floors || null, selectedFloor);
+    applyFloorFilter();
 
-    checkSeasonTextures();
+    seasonStatus.textContent = `${data.title} выбран • ${LOCATIONS.length} локаций` +
+        (data.hasFloors ? ` • этаж ${selectedFloor}` : "");
 }
 
+// ==========================================
+// СПИСОК РАУНДОВ
+// ==========================================
 function updateRoundsDropdown(max) {
     if (!roundsSelect) return;
     const currentVal = Number(roundsSelect.value);
     roundsSelect.innerHTML = "";
-    
+
     const options = [5, 10, 15, 20, 25, 30].filter(v => v <= max);
-    if (options.length === 0 || options[options.length - 1] < max) {
-        options.push(max);
-    }
+    if (options.length === 0 || options[options.length - 1] < max) options.push(max);
 
     options.forEach(val => {
         const opt = document.createElement("option");
         opt.value = val;
         opt.textContent = `${val} раундов`;
-        if (val === (options.includes(currentVal) ? currentVal : options[options.length - 1])) {
-            opt.selected = true;
-        }
+        if (val === (options.includes(currentVal) ? currentVal : options[options.length - 1])) opt.selected = true;
         roundsSelect.appendChild(opt);
     });
 }
@@ -297,8 +384,8 @@ function checkImage(url) {
 
 let checkToken = 0;
 async function checkSeasonTextures() {
-    if (!LOCATIONS.length) {
-        textureReport.textContent = "В выбранном сезоне пока нет локаций.";
+    if (!FILTERED_LOCATIONS.length) {
+        textureReport.textContent = "В выбранном сезоне/этаже пока нет локаций.";
         return false;
     }
 
@@ -309,7 +396,7 @@ async function checkSeasonTextures() {
     textureReport.textContent = "Проверяю карту и текстуры панорам...";
 
     const files = [MAP_IMAGE_SRC];
-    LOCATIONS.forEach(location => {
+    FILTERED_LOCATIONS.forEach(location => {
         const base = `../../assets/panoramas/${location.folder}/`;
         [1, 3, 4, 5, 0, 2].forEach(n => files.push(`${base}panorama_${n}.png`));
     });
@@ -365,9 +452,9 @@ document.addEventListener("fullscreenchange", () => {
 // ПЕРЕМЕШИВАНИЕ
 // ==========================================
 function randomLocation() {
-    if (LOCATIONS.length === 0) throw new Error("LOCATIONS пуст!");
+    if (FILTERED_LOCATIONS.length === 0) throw new Error("Нет локаций!");
     if (!poolReady) {
-        locationPool = [...LOCATIONS];
+        locationPool = [...FILTERED_LOCATIONS];
         for (let i = locationPool.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             [locationPool[i], locationPool[j]] = [locationPool[j], locationPool[i]];
@@ -388,6 +475,7 @@ mapImage.src = MAP_IMAGE_SRC;
 function generateMap() {
     if (mapImage.complete && mapImage.naturalWidth > 0) {
         ctx.imageSmoothingEnabled = false;
+        // растягиваем картинку под пропорции холста
         ctx.drawImage(mapImage, 0, 0, mapCanvas.width, mapCanvas.height);
         return;
     }
@@ -409,33 +497,34 @@ function generateMap() {
     }
 }
 
-// ★★★ ФУНКЦИИ С УЧЕТОМ OFFSET ★★★
-function worldToMap(loc){ 
+// ★★★ ФУНКЦИИ С УЧЕТОМ ПРЯМОУГОЛЬНОЙ КАРТЫ + OFFSET ★★★
+function worldToMap(loc){
     const season = SEASON_DATA[selectedSeason];
     const offX = season.offsetX || 0;
     const offZ = season.offsetZ || 0;
-    return { 
-        x: (loc.x - offX) + WORLD_SIZE/2 + 0.5, 
-        y: (loc.z - offZ) + WORLD_SIZE/2 + 0.5 
-    }; 
+    return {
+        x: (loc.x - offX) + WORLD_SIZE_X/2 + 0.5,
+        y: (loc.z - offZ) + WORLD_SIZE_Z/2 + 0.5
+    };
 }
 
-function mapToWorld(x,y){ 
+function mapToWorld(x,y){
     const season = SEASON_DATA[selectedSeason];
     const offX = season.offsetX || 0;
     const offZ = season.offsetZ || 0;
-    return { 
-        x: Math.floor(x*WORLD_SIZE/mapCanvas.width) - WORLD_SIZE/2 + offX, 
-        z: Math.floor(y*WORLD_SIZE/mapCanvas.height) - WORLD_SIZE/2 + offZ 
-    }; 
+    return {
+        x: Math.floor(x * WORLD_SIZE_X / mapCanvas.width) - WORLD_SIZE_X/2 + offX,
+        z: Math.floor(y * WORLD_SIZE_Z / mapCanvas.height) - WORLD_SIZE_Z/2 + offZ
+    };
 }
 
 function formatCoords(p){ return `X: ${p.x}, Z: ${p.z}`; }
 
 function clampMapOffset(){
-    const minOffset = mapCanvas.width*(1-mapScale);
-    mapOffsetX = Math.max(minOffset, Math.min(0, mapOffsetX));
-    mapOffsetY = Math.max(minOffset, Math.min(0, mapOffsetY));
+    const minX = mapCanvas.width*(1-mapScale);
+    const minY = mapCanvas.height*(1-mapScale);
+    mapOffsetX = Math.max(minX, Math.min(0, mapOffsetX));
+    mapOffsetY = Math.max(minY, Math.min(0, mapOffsetY));
     if (mapScale <= 1){ mapScale=1; mapOffsetX=0; mapOffsetY=0; }
 }
 
@@ -519,7 +608,7 @@ mapCanvas.addEventListener("wheel", e => {
     const my = (e.clientY-rect.top)/rect.height*mapCanvas.height;
     const old = mapScale;
     const f = e.deltaY<0?1.25:1/1.25;
-    mapScale = Math.max(1, Math.min(MAP_MAX_ZOOM, mapScale*f));
+    mapScale = Math.max(1, Math.min(100, mapScale*f));
     const ratio = mapScale/old;
     mapOffsetX = mx-(mx-mapOffsetX)*ratio;
     mapOffsetY = my-(my-mapOffsetY)*ratio;
@@ -531,7 +620,7 @@ resetMapButton.addEventListener("click", resetMap);
 
 function zoomMap(f){
     const cx = mapCanvas.width/2, cy = mapCanvas.height/2, old = mapScale;
-    mapScale = Math.max(1, Math.min(MAP_MAX_ZOOM, mapScale*f));
+    mapScale = Math.max(1, Math.min(100, mapScale*f));
     const r = mapScale/old;
     mapOffsetX = cx-(cx-mapOffsetX)*r;
     mapOffsetY = cy-(cy-mapOffsetY)*r;
@@ -598,7 +687,7 @@ function loadPanorama(location){
 // РАУНД
 // ==========================================
 function startRound(){
-    if (LOCATIONS.length === 0){
+    if (FILTERED_LOCATIONS.length === 0){
         resultElement.textContent = "Сначала добавь локацию в LOCATIONS.";
         return;
     }
@@ -633,10 +722,12 @@ function finishRound(){
     let gained = 0, distance = null;
     if (guess){
         distance = calculateDistance(target, guess);
-        gained = Math.round(5000*Math.max(0, 1-distance/MAX_DISTANCE));
+        // Для прямоугольной карты берём диагональ
+        const maxDist = Math.sqrt(WORLD_SIZE_X**2 + WORLD_SIZE_Z**2);
+        gained = Math.round(5000*Math.max(0, 1-distance/maxDist));
     }
     score += gained;
-    history.push({ round, name: target.name, distance, gained });
+    history.push({ round, name: target.name, distance, gained, floor: target.floor });
     scoreInfo.textContent = `Очки: ${score}`;
     mapWidget.classList.add("expanded","finished");
     guessButton.disabled = true;
@@ -658,7 +749,7 @@ function showFinal(){
     nextButton.hidden = true;
     const rows = history.map(h => `
         <div class="result-row">
-            <span>Раунд ${h.round}</span>
+            <span>Раунд ${h.round}${h.floor ? ` (этаж ${h.floor})` : ""}</span>
             <b>${h.distance === null ? "—" : h.distance+" блоков"} • +${h.gained}</b>
         </div>`).join("");
     resultElement.innerHTML = `
@@ -679,7 +770,7 @@ guessButton.addEventListener("click", ()=>{
 
 startButton.addEventListener("click", async ()=>{
     if (!textureCheckPassed && !(await checkSeasonTextures())) return;
-    ROUNDS = Math.min(Number(roundsSelect?.value || MAX_ROUNDS), LOCATIONS.length);
+    ROUNDS = Math.min(Number(roundsSelect?.value || MAX_ROUNDS), FILTERED_LOCATIONS.length);
     if (!ROUNDS) return;
     round = 1; score = 0; history = []; locationPool = []; poolReady = false;
     scoreInfo.textContent = "Очки: 0";
@@ -694,7 +785,7 @@ nextButton.addEventListener("click", ()=>{
 
 textureCheckButton?.addEventListener("click", checkSeasonTextures);
 roundsSelect?.addEventListener("change", ()=>{
-    ROUNDS = Math.min(Number(roundsSelect.value), LOCATIONS.length);
+    ROUNDS = Math.min(Number(roundsSelect.value), FILTERED_LOCATIONS.length);
     roundsCountEl.textContent = ROUNDS;
     textureCheckPassed = false;
     startButton.disabled = true;
@@ -803,11 +894,11 @@ function createPanorama(){
 // ==========================================
 // СТАРТ
 // ==========================================
-mapCanvas.width = MAP_SIZE;
-mapCanvas.height = MAP_SIZE;
+mapCanvas.width = WORLD_SIZE_X;
+mapCanvas.height = WORLD_SIZE_Z;
 
 renderSeasonGrid();
-setSeason(1);
+setSeason(2); // сразу выбираем 2-й сезон (он у тебя available:true)
 
 mapCanvas.style.imageRendering = "auto";
 generateMap();

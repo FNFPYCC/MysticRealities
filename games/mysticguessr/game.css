@@ -146,3 +146,31 @@ select{width:100%;background:#0d0809;color:var(--text);border:1px solid #48202a;
 * {
     scrollbar-width: none; /* Для Firefox */
 }
+/* ==== КНОПКИ ЭТАЖЕЙ ==== */
+.floor-grid{
+    display:flex;
+    gap:8px;
+    margin-top:12px;
+    flex-wrap:wrap;
+}
+.floor-btn{
+    padding:8px 16px;
+    font-size:12px;
+    background:#160b0e;
+    border:1px solid var(--border);
+    color:var(--muted);
+    border-radius:6px;
+    cursor:pointer;
+    transition:.2s;
+}
+.floor-btn:hover:not(.active){
+    background:var(--panel-light);
+    color:var(--text);
+    border-color:#571522;
+}
+.floor-btn.active{
+    background:linear-gradient(100deg,#a31324,#ed263d);
+    border-color:var(--bright);
+    color:#fff;
+    box-shadow:0 4px 15px #ed263d40;
+}
