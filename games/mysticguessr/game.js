@@ -126,15 +126,19 @@ const SEASON_DATA = {
     4: {
         title: "MysticRealities 4",
         preview: "../../assets/seasons/4_1.png",
-        worldSizeX: 2208,
-        worldSizeZ: 2208,
-        hasFloors: false,
-        map: "../../assets/maps/season4/map.png",
+        worldSizeX: 1024,
+        worldSizeZ: 1024,
+        hasFloors: true,
+        floors: [
+            { floor: 1, map: "../../assets/maps/season4/map_1.png" },
+            { floor: 2, map: "../../assets/maps/season4/map_2.png" }
+        ],
         offsetX: 0,
         offsetZ: 0,
-        available: false,
+        available: true,
         locations: [
-            { name: "Season 1 — Cap 15", folder: "season1/cap15", x: -609, z: -511, floor: 1 }
+            { name: "Season 4 — Cap 1", folder: "season4/cap1", x: -20, z: 2, floor: 1 },
+            { name: "Season 4 — Cap 1", folder: "season4/cap2", x: 179, z: 262, floor: 2 }
         ]
     },
     5: {
@@ -143,7 +147,7 @@ const SEASON_DATA = {
         worldSizeX: 2208,
         worldSizeZ: 2208,
         hasFloors: false,
-        map: "../../assets/maps/season5/map.png",
+        map: "../../assets/maps/nullcode/map.png",
         offsetX: 0,
         offsetZ: 0,
         available: false,
