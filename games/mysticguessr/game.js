@@ -48,13 +48,18 @@ const SEASON_DATA = {
         map: "../../assets/maps/season1/map.png",
         offsetX: 0,
         offsetZ: 0,
-        available: false,
+        available: true,
         locations: [
             { name: "Season 1 — Cap 1", folder: "season1/cap1", x:  -28, z: 5 },
             { name: "Season 1 — Cap 2", folder: "season1/cap2", x:  -51, z: -16 },
             { name: "Season 1 — Cap 3", folder: "season1/cap3", x: -11, z: 0 },
             { name: "Season 1 — Cap 4", folder: "season1/cap4", x:  -7, z: -57 },
             { name: "Season 1 — Cap 5", folder: "season1/cap5", x: 45, z: 15 },
+            { name: "Season 1 — Cap 5", folder: "season1/cap6", x: 40, z: 53 },
+            { name: "Season 1 — Cap 7", folder: "season1/cap7", x: 18, z: 53 },
+            { name: "Season 1 — Cap 8", folder: "season1/cap8", x: -1, z: 52 },
+            { name: "Season 1 — Cap 9", folder: "season1/cap9", x: -65, z: 75 },
+            { name: "Season 1 — Cap 9", folder: "season1/cap9", x: -65, z: 75 },
         ]
     },
     2: {
@@ -68,21 +73,21 @@ const SEASON_DATA = {
         offsetZ: 0,
         available: true,
         locations: [
-            { name: "Season 2 — Cap 1",  folder: "season2/cap1",  x: -232, z: 684, floor: 1 },
-            { name: "Season 2 — Cap 2",  folder: "season2/cap2",  x: -421, z: 226, floor: 1 },
-            { name: "Season 2 — Cap 3",  folder: "season2/cap3",  x: 0,    z: 127, floor: 1 },
-            { name: "Season 2 — Cap 4",  folder: "season2/cap4",  x: 295,  z: -458, floor: 1 },
-            { name: "Season 2 — Cap 5",  folder: "season2/cap5",  x: -522, z: -313, floor: 1 },
-            { name: "Season 2 — Cap 6",  folder: "season2/cap6",  x: -295, z: -632, floor: 1 },
-            { name: "Season 2 — Cap 7",  folder: "season2/cap7",  x: -507, z: -776, floor: 1 },
-            { name: "Season 2 — Cap 8",  folder: "season2/cap8",  x: -139, z: -39, floor: 1 },
-            { name: "Season 2 — Cap 9",  folder: "season2/cap9",  x: -90,  z: 379, floor: 1 },
-            { name: "Season 2 — Cap 10", folder: "season2/cap10", x: -866, z: 559, floor: 1 },
-            { name: "Season 2 — Cap 11", folder: "season2/cap11", x: -292, z: 144, floor: 1 },
-            { name: "Season 2 — Cap 12", folder: "season2/cap12", x: -353, z: 29, floor: 1 },
-            { name: "Season 2 — Cap 13", folder: "season2/cap13", x: 812,  z: 630, floor: 1 },
-            { name: "Season 2 — Cap 14", folder: "season2/cap14", x: 957,  z: 659, floor: 1 },
-            { name: "Season 2 — Cap 15", folder: "season2/cap15", x: -609, z: -511, floor: 1 }
+            { name: "Season 2 — Cap 1",  folder: "season2/cap1",  x: -232, z: 684},
+            { name: "Season 2 — Cap 2",  folder: "season2/cap2",  x: -421, z: 226},
+            { name: "Season 2 — Cap 3",  folder: "season2/cap3",  x: 0,    z: 127},
+            { name: "Season 2 — Cap 4",  folder: "season2/cap4",  x: 295,  z: -458},
+            { name: "Season 2 — Cap 5",  folder: "season2/cap5",  x: -522, z: -313},
+            { name: "Season 2 — Cap 6",  folder: "season2/cap6",  x: -295, z: -632},
+            { name: "Season 2 — Cap 7",  folder: "season2/cap7",  x: -507, z: -776},
+            { name: "Season 2 — Cap 8",  folder: "season2/cap8",  x: -139, z: -39},
+            { name: "Season 2 — Cap 9",  folder: "season2/cap9",  x: -90,  z: 379},
+            { name: "Season 2 — Cap 10", folder: "season2/cap10", x: -866, z: 559},
+            { name: "Season 2 — Cap 11", folder: "season2/cap11", x: -292, z: 144},
+            { name: "Season 2 — Cap 12", folder: "season2/cap12", x: -353, z: 29},
+            { name: "Season 2 — Cap 13", folder: "season2/cap13", x: 812,  z: 630},
+            { name: "Season 2 — Cap 14", folder: "season2/cap14", x: 957,  z: 659},
+            { name: "Season 2 — Cap 15", folder: "season2/cap15", x: -609, z: -511}
         ]
     },
     3: {
@@ -96,26 +101,26 @@ const SEASON_DATA = {
         offsetZ: 8,
         available: true,
         locations: [
-            { name: "Season 3 — Cap 1",  folder: "season3/cap1",  x: -741, z: -2991, floor: 1 },
-            { name: "Season 3 — Cap 2",  folder: "season3/cap2",  x: -1063, z: -2705, floor: 1 },
-            { name: "Season 3 — Cap 3",  folder: "season3/cap3",  x: 88, z: -1030, floor: 1 },
-            { name: "Season 3 — Cap 4",  folder: "season3/cap4",  x: 195, z: -458, floor: 1 },
-            { name: "Season 3 — Cap 5",  folder: "season3/cap5",  x: 262, z: -444, floor: 1 },
-            { name: "Season 3 — Cap 6",  folder: "season3/cap6",  x: 1500, z: -582, floor: 1 },
-            { name: "Season 3 — Cap 7",  folder: "season3/cap7",  x: 2891, z: -1821, floor: 1 },
-            { name: "Season 3 — Cap 8",  folder: "season3/cap8",  x: 1795, z: 1342, floor: 1 },
-            { name: "Season 3 — Cap 9",  folder: "season3/cap9",  x: 1834, z: 1488, floor: 1 },
-            { name: "Season 3 — Cap 10", folder: "season3/cap10", x: -517, z: 600, floor: 1 },
-            { name: "Season 3 — Cap 11", folder: "season3/cap11", x: -416, z: 265, floor: 1 },
-            { name: "Season 3 — Cap 12", folder: "season3/cap12", x: -234, z: 339, floor: 1 },
-            { name: "Season 3 — Cap 13", folder: "season3/cap13", x: 1, z: -1776, floor: 1 },
-            { name: "Season 3 — Cap 14", folder: "season3/cap14", x: -434, z: 912, floor: 1 },
-            { name: "Season 3 — Cap 15", folder: "season3/cap15", x: 0, z: 3, floor: 1 },
-            { name: "Season 3 — Cap 16", folder: "season3/cap16", x: -223, z: 112, floor: 1 },
-            { name: "Season 3 — Cap 17", folder: "season3/cap17", x: -604, z: -27, floor: 1 },
-            { name: "Season 3 — Cap 18", folder: "season3/cap18", x: -1167, z: -1770, floor: 1 },
-            { name: "Season 3 — Cap 19", folder: "season3/cap19", x: 670, z: -164, floor: 1 },
-            { name: "Season 3 — Cap 20", folder: "season3/cap20", x: 493, z: -279, floor: 1 }
+            { name: "Season 3 — Cap 1",  folder: "season3/cap1",  x: -741, z: -2991},
+            { name: "Season 3 — Cap 2",  folder: "season3/cap2",  x: -1063, z: -2705},
+            { name: "Season 3 — Cap 3",  folder: "season3/cap3",  x: 88, z: -1030},
+            { name: "Season 3 — Cap 4",  folder: "season3/cap4",  x: 195, z: -458},
+            { name: "Season 3 — Cap 5",  folder: "season3/cap5",  x: 262, z: -444},
+            { name: "Season 3 — Cap 6",  folder: "season3/cap6",  x: 1500, z: -582},
+            { name: "Season 3 — Cap 7",  folder: "season3/cap7",  x: 2891, z: -1821},
+            { name: "Season 3 — Cap 8",  folder: "season3/cap8",  x: 1795, z: 1342},
+            { name: "Season 3 — Cap 9",  folder: "season3/cap9",  x: 1834, z: 1488},
+            { name: "Season 3 — Cap 10", folder: "season3/cap10", x: -517, z: 600},
+            { name: "Season 3 — Cap 11", folder: "season3/cap11", x: -416, z: 265},
+            { name: "Season 3 — Cap 12", folder: "season3/cap12", x: -234, z: 339},
+            { name: "Season 3 — Cap 13", folder: "season3/cap13", x: 1, z: -1776},
+            { name: "Season 3 — Cap 14", folder: "season3/cap14", x: -434, z: 912},
+            { name: "Season 3 — Cap 15", folder: "season3/cap15", x: 0, z: 3},
+            { name: "Season 3 — Cap 16", folder: "season3/cap16", x: -223, z: 112},
+            { name: "Season 3 — Cap 17", folder: "season3/cap17", x: -604, z: -27},
+            { name: "Season 3 — Cap 18", folder: "season3/cap18", x: -1167, z: -1770},
+            { name: "Season 3 — Cap 19", folder: "season3/cap19", x: 670, z: -164},
+            { name: "Season 3 — Cap 20", folder: "season3/cap20", x: 493, z: -279}
         ]
     },
     4: {
@@ -124,7 +129,7 @@ const SEASON_DATA = {
         worldSizeX: 2208,
         worldSizeZ: 2208,
         hasFloors: false,
-        map: "../../assets/maps/season1/map.png",
+        map: "../../assets/maps/season4/map.png",
         offsetX: 0,
         offsetZ: 0,
         available: false,
@@ -138,7 +143,7 @@ const SEASON_DATA = {
         worldSizeX: 2208,
         worldSizeZ: 2208,
         hasFloors: false,
-        map: "../../assets/maps/season1/map.png",
+        map: "../../assets/maps/season5/map.png",
         offsetX: 0,
         offsetZ: 0,
         available: false,
@@ -152,7 +157,7 @@ const SEASON_DATA = {
         worldSizeX: 2208,
         worldSizeZ: 2208,
         hasFloors: false,
-        map: "../../assets/maps/season1/map.png",
+        map: "../../assets/maps/nullcode/map.png",
         offsetX: 0,
         offsetZ: 0,
         available: false,
@@ -166,7 +171,7 @@ const SEASON_DATA = {
         worldSizeX: 2208,
         worldSizeZ: 2208,
         hasFloors: false,
-        map: "../../assets/maps/season1/map.png",
+        map: "../../assets/maps/season7/map.png",
         offsetX: 0,
         offsetZ: 0,
         available: false,
@@ -328,6 +333,8 @@ function setSeason(seasonNumber) {
     selectedSeason = seasonNumber;
     LOCATIONS = data.locations;
     MAP_IMAGE_SRC = data.map || (data.floors?.[0]?.map);
+    loadMapImage(MAP_IMAGE_SRC);
+
 
     WORLD_SIZE_X = data.worldSizeX || 2208;
     WORLD_SIZE_Z = data.worldSizeZ || 2208;
@@ -468,9 +475,18 @@ function randomLocation() {
 // КАРТА
 // ==========================================
 const mapImage = new Image();
-mapImage.onload = () => drawMap();
-mapImage.onerror = () => { console.error("Не загрузилась карта:", MAP_IMAGE_SRC); drawMap(); };
-mapImage.src = MAP_IMAGE_SRC;
+
+function loadMapImage(src) {
+    MAP_IMAGE_SRC = src;
+    mapImage.onload = () => drawMap();
+    mapImage.onerror = () => {
+        console.error("Не загрузилась карта:", src);
+        drawMap();
+    };
+    mapImage.src = src;
+}
+
+loadMapImage(MAP_IMAGE_SRC);
 
 function generateMap() {
     if (mapImage.complete && mapImage.naturalWidth > 0) {
