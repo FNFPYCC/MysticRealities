@@ -59,7 +59,7 @@ const SEASON_DATA = {
             { name: "Season 1 — Cap 7", folder: "season1/cap7", x: 18, z: 53 },
             { name: "Season 1 — Cap 8", folder: "season1/cap8", x: -1, z: 52 },
             { name: "Season 1 — Cap 9", folder: "season1/cap9", x: -65, z: 75 },
-            { name: "Season 1 — Cap 9", folder: "season1/cap9", x: -65, z: 75 },
+            { name: "Season 1 — Cap 10", folder: "season1/cap10", x: -27, z: -87 },
         ]
     },
     2: {
