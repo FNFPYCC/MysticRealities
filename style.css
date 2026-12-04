@@ -457,14 +457,14 @@ nav a:hover {
 .mysticguessr-image {
     background:
         linear-gradient(0deg, #12060999, transparent),
-        url("https://6b12e32de41d69146f141ecf.imgix.net/sandbox/scaled_map.png")
+        url("1.png")
         center/cover;
 }
 
 .mysticguessr-image1 {
     background:
         linear-gradient(0deg, #12060999, transparent),
-        url("https://6b12e32de41d69146f141ecf.imgix.net/sandbox/%D0%B2%D0%BE%D0%B9%D0%B4%D0%BC%D0%B5%D0%BD%20c%D1%82%D0%B5%D0%BB%D0%B8%D0%BA1.png")
+        url("2.png")
         center/cover;
 }
 
