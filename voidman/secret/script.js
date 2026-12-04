@@ -35,9 +35,9 @@ let currentIndex = 0;
 let typeInterval = null;    
 let isTyping = false;       
 let dialogueTimeout = null; 
-let currentData = null; // ★ Храним текущий объект (чтобы знать, есть ли у него next)
+let currentData = null; 
 
-// Стандартный фон
+// Стандартный фон (тот, что должен быть при включенном ТВ)
 const DEFAULT_BG = "assets/1204.gif";
 
 // ==========================================
@@ -66,10 +66,10 @@ turnOnTvBtn.addEventListener("click", () => {
     tvOffPanel.classList.add("hidden");
     codeEntryPanel.classList.remove("hidden");
     bottomUI.classList.remove("hidden");
-    bg.classList.add("tv-on");
 
+    // При включении ТВ запускаем стартовый диалог, который сам поставит фон
     if (codesData["start"]) {
-        startDialogue(codesData["start"]); // ★ Используем новую функцию
+        startDialogue(codesData["start"]); 
     }
 });
 
@@ -113,19 +113,20 @@ replayBtn.addEventListener("click", (e) => {
 });
 
 // ==========================================
-// ★ НОВАЯ ФУНКЦИЯ ЗАПУСКА ДИАЛОГА (ПОНИМАЕТ bg И next) ★
+// ★ ФУНКЦИЯ ЗАПУСКА ДИАЛОГА (ИСПРАВЛЕНА) ★
 // ==========================================
 function startDialogue(data) {
     if (!data || !data.dialogue) return;
     
-    currentData = data; // Запоминаем объект
+    currentData = data; 
     currentDialogue = data.dialogue;
     currentIndex = 0;
     
-    // Меняем фон, если он есть
+    // ★ Если у кода есть свой фон (Моника) — ставим его. Если нет — ставим 1204.gif
     if (data.bg) {
         bg.style.backgroundImage = `url('${data.bg}')`;
-        bg.classList.remove("tv-on"); // Убираем фон телевизора
+    } else {
+        bg.style.backgroundImage = `url('${DEFAULT_BG}')`;
     }
 
     clearInterval(typeInterval);
@@ -141,20 +142,17 @@ function startDialogue(data) {
 // ==========================================
 function playNextMessage() {
     if (currentIndex >= currentDialogue.length) {
-        // Диалог закончился
         isTyping = false;
         storyText.classList.remove("typing");
         skipBtn.classList.add("hidden"); 
         
-        // ★ ПРОВЕРКА НА ПЕРЕХОД (next) ★
+        // Проверка на переход (next)
         if (currentData && currentData.next && codesData[currentData.next]) {
             let nextData = codesData[currentData.next];
-            // Запускаем следующий блок
             setTimeout(() => {
                 startDialogue(nextData);
-            }, 500); // Небольшая пауза перед новым блоком
+            }, 500); 
         }
-        
         return;
     }
     
@@ -213,11 +211,10 @@ skipBtn.addEventListener("click", () => {
     storyTitle.textContent = "";
     storyText.classList.remove("typing");
     
-    // Завершаем текущий диалог
     currentIndex = currentDialogue.length;
     skipBtn.classList.add("hidden");
     
-    // Возвращаем фон на дефолтный, если ничего не задано
+    // При пропуске возвращаем 1204.gif
     bg.style.backgroundImage = `url('${DEFAULT_BG}')`;
     
     playNextMessage();
@@ -228,8 +225,7 @@ skipBtn.addEventListener("click", () => {
 // ==========================================
 function updateVoice(soundUrl) {
     currentSoundSrc = soundUrl || "";
-    
-    if (!soundUrl || soundUrl === "") return; // Если звука нет — выходим
+    if (!soundUrl || soundUrl === "") return;
     
     voicePlayer.src = soundUrl;
     voicePlayer.currentTime = 0;
@@ -251,7 +247,6 @@ function submitCode() {
             data = { dialogue: data };
         }
         
-        // Запускаем через новую функцию, она сама разберется с bg
         startDialogue(data);
         
         codeMsg.textContent = "✓ Код принят";
