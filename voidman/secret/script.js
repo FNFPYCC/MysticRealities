@@ -29,17 +29,19 @@ let currentSoundSrc = "";
 let isMuted = true;
 let codesData = {};
 
+// Переменные диалога
 let currentDialogue = [];   
 let currentIndex = 0;       
 let typeInterval = null;    
 let isTyping = false;       
 let dialogueTimeout = null; 
+let currentData = null; // ★ Храним текущий объект (чтобы знать, есть ли у него next)
 
-// ★ ЗАПОМИНАЕМ СТАНДАРТНЫЙ ФОН ★
-const DEFAULT_BG = "url('test2.png')"; // Фон включенного телевизора
+// Стандартный фон
+const DEFAULT_BG = "assets/1204.gif";
 
 // ==========================================
-// НАЖАТИЕ НА ЦЕНТРАЛЬНУЮ КНОПКУ "НАЧАТЬ"
+// НАЖАТИЕ НА "НАЧАТЬ"
 // ==========================================
 startBtn.addEventListener("click", () => {
     isMuted = false;
@@ -67,7 +69,7 @@ turnOnTvBtn.addEventListener("click", () => {
     bg.classList.add("tv-on");
 
     if (codesData["start"]) {
-        playDialogue(codesData["start"]);
+        startDialogue(codesData["start"]); // ★ Используем новую функцию
     }
 });
 
@@ -111,25 +113,48 @@ replayBtn.addEventListener("click", (e) => {
 });
 
 // ==========================================
-// ДИАЛОГИ
+// ★ НОВАЯ ФУНКЦИЯ ЗАПУСКА ДИАЛОГА (ПОНИМАЕТ bg И next) ★
 // ==========================================
-function playDialogue(dialogueArray) {
+function startDialogue(data) {
+    if (!data || !data.dialogue) return;
+    
+    currentData = data; // Запоминаем объект
+    currentDialogue = data.dialogue;
+    currentIndex = 0;
+    
+    // Меняем фон, если он есть
+    if (data.bg) {
+        bg.style.backgroundImage = `url('${data.bg}')`;
+        bg.classList.remove("tv-on"); // Убираем фон телевизора
+    }
+
     clearInterval(typeInterval);
     clearTimeout(dialogueTimeout);
     voicePlayer.pause();
-    
-    currentDialogue = dialogueArray;
-    currentIndex = 0;
     
     skipBtn.classList.remove("hidden");
     playNextMessage();
 }
 
+// ==========================================
+// ПРОИГРЫВАНИЕ РЕПЛИК
+// ==========================================
 function playNextMessage() {
     if (currentIndex >= currentDialogue.length) {
+        // Диалог закончился
         isTyping = false;
         storyText.classList.remove("typing");
         skipBtn.classList.add("hidden"); 
+        
+        // ★ ПРОВЕРКА НА ПЕРЕХОД (next) ★
+        if (currentData && currentData.next && codesData[currentData.next]) {
+            let nextData = codesData[currentData.next];
+            // Запускаем следующий блок
+            setTimeout(() => {
+                startDialogue(nextData);
+            }, 500); // Небольшая пауза перед новым блоком
+        }
+        
         return;
     }
     
@@ -188,8 +213,13 @@ skipBtn.addEventListener("click", () => {
     storyTitle.textContent = "";
     storyText.classList.remove("typing");
     
+    // Завершаем текущий диалог
     currentIndex = currentDialogue.length;
     skipBtn.classList.add("hidden");
+    
+    // Возвращаем фон на дефолтный, если ничего не задано
+    bg.style.backgroundImage = `url('${DEFAULT_BG}')`;
+    
     playNextMessage();
 });
 
@@ -199,11 +229,11 @@ skipBtn.addEventListener("click", () => {
 function updateVoice(soundUrl) {
     currentSoundSrc = soundUrl || "";
     
-    if (soundUrl) {
-        voicePlayer.src = soundUrl;
-        voicePlayer.currentTime = 0;
-        voicePlayer.play().catch(e => console.log("Голос заблокирован:", e));
-    }
+    if (!soundUrl || soundUrl === "") return; // Если звука нет — выходим
+    
+    voicePlayer.src = soundUrl;
+    voicePlayer.currentTime = 0;
+    voicePlayer.play().catch(e => console.log("Голос заблокирован:", e));
 }
 
 // ==========================================
@@ -214,23 +244,15 @@ function submitCode() {
     if (!code) return;
 
     if (codesData[code]) {
-        let dialogueData = codesData[code];
+        let data = codesData[code];
         
-        if (Array.isArray(dialogueData)) {
-            // Если массив — стандартный фон
-            bg.style.backgroundImage = DEFAULT_BG;
-            bg.classList.remove("tv-on");
-            playDialogue(dialogueData);
-        } else if (dialogueData.dialogue) {
-            // Если объект с диалогом
-            if (dialogueData.bg) {
-                bg.style.backgroundImage = `url('${dialogueData.bg}')`;
-            } else {
-                bg.style.backgroundImage = DEFAULT_BG;
-            }
-            bg.classList.remove("tv-on"); // Убираем фон телевизора в любом случае
-            playDialogue(dialogueData.dialogue);
+        // Если это массив (старый формат) — оборачиваем в объект
+        if (Array.isArray(data)) {
+            data = { dialogue: data };
         }
+        
+        // Запускаем через новую функцию, она сама разберется с bg
+        startDialogue(data);
         
         codeMsg.textContent = "✓ Код принят";
         codeMsg.style.color = "#46e58c";
