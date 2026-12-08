@@ -16,7 +16,6 @@ const startBtn = document.getElementById("startBtn");
 const tvOffPanel = document.getElementById("tvOffPanel");
 const codeEntryPanel = document.getElementById("codeEntryPanel");
 const bottomUI = document.getElementById("bottomUI");
-const skipBtn = document.getElementById("skipBtn");
 const turnOnTvBtn = document.getElementById("turnOnTvBtn");
 
 // Плееры
@@ -37,7 +36,12 @@ let isTyping = false;
 let dialogueTimeout = null; 
 let currentData = null; 
 
-// Стандартный фон (тот, что должен быть при включенном ТВ)
+// Переменные для кликов
+let textFullyTyped = false;   
+let currentFullText = "";     
+let isDialogueActive = false; 
+
+// Стандартный фон
 const DEFAULT_BG = "assets/1204.gif";
 
 // ==========================================
@@ -67,7 +71,6 @@ turnOnTvBtn.addEventListener("click", () => {
     codeEntryPanel.classList.remove("hidden");
     bottomUI.classList.remove("hidden");
 
-    // При включении ТВ запускаем стартовый диалог, который сам поставит фон
     if (codesData["start"]) {
         startDialogue(codesData["start"]); 
     }
@@ -113,7 +116,7 @@ replayBtn.addEventListener("click", (e) => {
 });
 
 // ==========================================
-// ★ ФУНКЦИЯ ЗАПУСКА ДИАЛОГА (ИСПРАВЛЕНА) ★
+// ФУНКЦИЯ ЗАПУСКА ДИАЛОГА
 // ==========================================
 function startDialogue(data) {
     if (!data || !data.dialogue) return;
@@ -121,8 +124,9 @@ function startDialogue(data) {
     currentData = data; 
     currentDialogue = data.dialogue;
     currentIndex = 0;
+    isDialogueActive = true; 
     
-    // ★ Если у кода есть свой фон (Моника) — ставим его. Если нет — ставим 1204.gif
+    // Меняем фон
     if (data.bg) {
         bg.style.backgroundImage = `url('${data.bg}')`;
     } else {
@@ -133,7 +137,6 @@ function startDialogue(data) {
     clearTimeout(dialogueTimeout);
     voicePlayer.pause();
     
-    skipBtn.classList.remove("hidden");
     playNextMessage();
 }
 
@@ -142,11 +145,13 @@ function startDialogue(data) {
 // ==========================================
 function playNextMessage() {
     if (currentIndex >= currentDialogue.length) {
+        // Диалог закончился
         isTyping = false;
+        isDialogueActive = false; 
+        textFullyTyped = false;
         storyText.classList.remove("typing");
-        skipBtn.classList.add("hidden"); 
         
-        // Проверка на переход (next)
+        // Проверка на переход
         if (currentData && currentData.next && codesData[currentData.next]) {
             let nextData = codesData[currentData.next];
             setTimeout(() => {
@@ -164,25 +169,22 @@ function playNextMessage() {
 
     updateVoice(msg.sound);
     
-    typeWriter(msg.text, msg.speed || 40, () => {
-        const pause = msg.pause || 1500; 
-        dialogueTimeout = setTimeout(() => {
-            currentIndex++;
-            playNextMessage();
-        }, pause);
-    });
+    // Запускаем печать
+    currentFullText = msg.text;
+    typeWriter(msg.text, msg.speed || 40);
 }
 
 // ==========================================
 // ЭФФЕКТ ПЕЧАТИ
 // ==========================================
-function typeWriter(text, speed, onComplete) {
+function typeWriter(text, speed) {
     clearInterval(typeInterval);
     
     storyText.textContent = "";
     storyText.style.color = "#fff";
     storyText.classList.add("typing");
     isTyping = true;
+    textFullyTyped = false; 
     
     let i = 0;
     
@@ -193,31 +195,43 @@ function typeWriter(text, speed, onComplete) {
         } else {
             clearInterval(typeInterval);
             isTyping = false;
+            textFullyTyped = true; 
             storyText.classList.remove("typing");
-            if (onComplete) onComplete();
         }
     }, speed);
 }
 
 // ==========================================
-// КНОПКА ПРОПУСТИТЬ
+// ОБРАБОТЧИК КЛИКОВ ПО ЭКРАНУ
 // ==========================================
-skipBtn.addEventListener("click", () => {
-    clearInterval(typeInterval);
-    clearTimeout(dialogueTimeout);
-    voicePlayer.pause();
-    
-    storyText.textContent = "";
-    storyTitle.textContent = "";
-    storyText.classList.remove("typing");
-    
-    currentIndex = currentDialogue.length;
-    skipBtn.classList.add("hidden");
-    
-    // При пропуске возвращаем 1204.gif
-    bg.style.backgroundImage = `url('${DEFAULT_BG}')`;
-    
-    playNextMessage();
+document.body.addEventListener("click", (e) => {
+    // Если кликнули по панели кода, кнопкам звука или стартовому меню — игнорируем
+    if (e.target.closest('.code-panel') || 
+        e.target.closest('.top-audio-controls') || 
+        e.target.closest('.start-menu')) {
+        return;
+    }
+
+    // Если диалог не активен (или текст уже закончился) — ничего не делаем
+    if (!isDialogueActive) return;
+
+    // Логика 1: Если текст печатается — допечатать
+    if (isTyping) {
+        clearInterval(typeInterval);
+        storyText.textContent = currentFullText;
+        storyText.classList.remove("typing");
+        isTyping = false;
+        textFullyTyped = true;
+        return;
+    }
+
+    // Логика 2: Если текст уже напечатан — следующая реплика
+    if (textFullyTyped) {
+        clearTimeout(dialogueTimeout);
+        voicePlayer.pause();
+        currentIndex++;
+        playNextMessage();
+    }
 });
 
 // ==========================================
@@ -242,7 +256,6 @@ function submitCode() {
     if (codesData[code]) {
         let data = codesData[code];
         
-        // Если это массив (старый формат) — оборачиваем в объект
         if (Array.isArray(data)) {
             data = { dialogue: data };
         }
